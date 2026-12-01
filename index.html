@@ -248,10 +248,11 @@ footer a{color:var(--gold-light)}
 @media(max-width:700px){
   header{height:84px;padding:0 28px}
   .mono .md{display:none}
-  .mono .mm{display:inline-flex;position:relative;align-items:center;width:58px;height:46px;font-style:italic;letter-spacing:0}
-  .mono .mm b{font-weight:400;font-size:2.5rem;line-height:1;color:var(--gold)}
-  .mono .mm b.f{margin-left:-.42em;margin-top:.12em;color:var(--gold-light);opacity:.95}
-  .mono .mm::before{content:"";position:absolute;left:-6px;bottom:-1px;width:34px;height:34px;border:1px solid var(--gold);border-radius:50%;border-top-color:transparent;border-right-color:transparent;transform:rotate(-20deg)}
+  .mono .mm{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:7px;width:50px;height:50px;font-style:normal;letter-spacing:0;border:1px solid var(--gold);border-radius:50%}
+  .mono .mm::before{content:"";position:absolute;inset:3px;border:1px solid rgba(200,157,100,.35);border-radius:50%}
+  .mono .mm b{position:relative;font-weight:500;font-size:1.28rem;line-height:1;color:var(--gold-light);letter-spacing:0}
+  .mono .mm b.f{margin:0;opacity:1}
+  .mono .mm b.f::before{content:"";position:absolute;left:-4.5px;top:50%;width:3px;height:3px;background:var(--gold);transform:translate(-50%,-50%) rotate(45deg)}
   header .date{font-size:.8rem;letter-spacing:.2em}
   /* names stacked, like the reference */
   .hn{flex-direction:column;gap:.1em;font-size:clamp(3.8rem,19vw,5.6rem);line-height:1.02;margin-top:1.6rem}
@@ -265,7 +266,7 @@ footer a{color:var(--gold-light)}
   .mbar span:first-child,.mbar span:last-child{color:var(--muted);min-width:64px}
   .mbar span:last-child{text-align:right}
   footer{padding-bottom:88px}
-  .music{top:23px;bottom:auto;left:88px;right:auto;padding:7px 11px;gap:8px;font-size:.6rem;letter-spacing:.14em;z-index:57}
+  .music{top:23px;bottom:auto;left:98px;right:auto;padding:7px 11px;gap:8px;font-size:.6rem;letter-spacing:.14em;z-index:57}
 }
 
 /* ---- phone hero: fit date + location in the first screen ---- */
