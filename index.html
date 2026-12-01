@@ -432,34 +432,69 @@ addEventListener("scroll",function(){onScroll();moveDots()},{passive:true}); onS
 
 // ---- wedding nasheed ----
 // Option A: put your audio file next to index.html as "nasheed.mp3".
-// Option B: paste a YouTube video ID below to play it in the background (leave "" to use the file).
+// Option B: a YouTube video ID below plays it as hidden background audio (set "" to use the file).
 var NASHEED_YOUTUBE = "ivrumxRUz_Y";
 (function(){
-  var btn=document.getElementById("music"), au=document.getElementById("nasheed"), started=false, userPaused=false, playing=false, yt=null, fade=null;
+  var btn=document.getElementById("music"), lab=document.getElementById("mlabel"), au=document.getElementById("nasheed");
+  var yt=null, playing=false, userPaused=false, curtainDone=false, isReady=false, autoTried=false, silent=false, fade=null, VOL=70;
   function ui(on){playing=on;btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"Pause wedding nasheed":"Play wedding nasheed")}
-  function ready(){btn.hidden=false;requestAnimationFrame(function(){btn.classList.add("show")})}
-  function fadeIn(){
-    clearInterval(fade); var v=0; au.volume=0;
-    fade=setInterval(function(){v=Math.min(.7,v+.05);au.volume=v;if(v>=.7)clearInterval(fade)},150);
-  }
+  function label(t){lab.textContent=t}
+  function show(){btn.hidden=false;requestAnimationFrame(function(){btn.classList.add("show")})}
+  function ready(){isReady=true;show();maybeAuto()}
+  function fadeIn(){clearInterval(fade);var v=0;au.volume=0;fade=setInterval(function(){v=Math.min(.7,v+.05);au.volume=v;if(v>=.7)clearInterval(fade)},150)}
+
   function play(){
-    if(yt){yt.playVideo();ui(true);return}
+    if(yt){yt.unMute();yt.setVolume(VOL);yt.playVideo();return}
     var pr=au.play(); if(pr&&pr.then){pr.then(function(){fadeIn();ui(true)}).catch(function(){ui(false)})}
   }
   function pause(){ if(yt){yt.pauseVideo()}else{au.pause()} ui(false) }
-  btn.addEventListener("click",function(e){e.stopPropagation(); started=true; if(playing){userPaused=true;pause()}else{userPaused=false;play()}});
-  // browsers only allow sound after a tap, so start on the first one
-  function first(e){ if(started||userPaused||btn.hidden||(e.target.closest&&e.target.closest("#music")))return; started=true; play(); }
+
+  // autoplay once the curtain has opened: try with sound, fall back to silent start + sound on first tap
+  function tryAuto(){
+    if(userPaused) return;
+    if(yt){
+      yt.unMute(); yt.setVolume(VOL); yt.playVideo();
+      setTimeout(function(){
+        if(yt.getPlayerState&&yt.getPlayerState()!==1&&!userPaused){ yt.mute(); silent=true; label("Tap for sound"); yt.playVideo(); }
+      },1500);
+    } else {
+      var pr=au.play();
+      if(pr&&pr.then){pr.then(function(){fadeIn();ui(true)}).catch(function(){ au.muted=true; silent=true; label("Tap for sound"); au.play().then(function(){ui(true)}).catch(function(){}) })}
+    }
+  }
+  function maybeAuto(){ if(curtainDone&&isReady&&!autoTried){autoTried=true;tryAuto()} }
+  setTimeout(function(){curtainDone=true;maybeAuto()},2900);
+
+  // first tap/key: turn the sound on (or start, if autoplay was blocked entirely)
+  function first(e){
+    if(e.target.closest&&e.target.closest("#music")) return;
+    if(silent){
+      silent=false; label("Nasheed");
+      if(yt){yt.unMute();yt.setVolume(VOL);yt.playVideo()} else {au.muted=false;fadeIn();au.play()}
+    } else if(!playing&&!userPaused&&isReady){ play() }
+    removeEventListener("pointerdown",first); removeEventListener("keydown",first);
+  }
   addEventListener("pointerdown",first,{passive:true}); addEventListener("keydown",first);
+
+  btn.addEventListener("click",function(e){
+    e.stopPropagation();
+    if(silent){ silent=false; label("Nasheed"); if(yt){yt.unMute();yt.setVolume(VOL)}else{au.muted=false;fadeIn()} return }
+    if(playing){userPaused=true;pause()}else{userPaused=false;play()}
+  });
+
   if(NASHEED_YOUTUBE){
     window.onYouTubeIframeAPIReady=function(){
       var d=document.createElement("div"); d.id="ytp"; d.style.cssText="position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none"; document.body.appendChild(d);
-      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1},events:{onReady:ready,onError:function(){btn.hidden=true;ui(false)},onStateChange:function(e){if(e.data===0)yt.playVideo()}}});
+      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1,rel:0,disablekb:1},events:{
+        onReady:ready,
+        onError:function(){btn.hidden=true;ui(false)},
+        onStateChange:function(e){ if(e.data===1)ui(true); else if(e.data===2)ui(false); else if(e.data===0)yt.playVideo() }
+      }});
     };
     var t=document.createElement("script"); t.src="https://www.youtube.com/iframe_api"; document.head.appendChild(t);
   } else {
-    au.addEventListener("loadedmetadata",ready);   // button only appears when the audio file exists
-    if(au.readyState>=1) ready();                  // already loaded before this script ran
+    au.addEventListener("loadedmetadata",ready);
+    if(au.readyState>=1) ready();
     au.addEventListener("error",function(){btn.hidden=true});
   }
 })();
