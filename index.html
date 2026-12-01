@@ -198,6 +198,12 @@ footer a{color:var(--gold-light)}
 @keyframes sepdot{0%{transform:translateY(-64px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(0);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sep .v{height:64px;transition:none}.sep .r::before,.sep .r::after{width:clamp(70px,16vw,200px);transition:none}.sep .r svg{opacity:1;transform:none;transition:none;animation:none}.sep .v::after{display:none}}
 
+.garland .bud{transform-box:fill-box;transform-origin:center;animation:budturn 9s ease-in-out infinite}
+.garland .bud path{stroke-opacity:.7}
+.garland .bud circle{fill:var(--gold-light);stroke:none}
+@keyframes budturn{50%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.garland .bud{animation:none}}
+
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);filter:blur(6px);transition:opacity 1s ease,transform 1s ease,filter 1s ease}
 .rv.in{opacity:1;transform:none;filter:none}
@@ -311,8 +317,8 @@ footer a{color:var(--gold-light)}
 
 <!-- CLOSING -->
 <div class="sep" aria-hidden="true"><i class="v"></i><div class="r"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></div></div>
-<section id="with-love" class="close"><span class="leaf" style="right:10%;bottom:20%;transform:rotate(-14deg)"><svg viewBox="0 0 60 36"><path d="M2 20C14 2 40 0 58 16C42 34 16 36 2 20z"/><path d="M2 20L58 16"/></svg></span>
-  <div class="arc"><i class="adot"></i><svg viewBox="0 0 1000 700" preserveAspectRatio="none"><path d="M120 -10 C 200 250, 60 350, 250 520 C 500 640, 800 640, 1000 700"/></svg></div>
+<section id="with-love" class="close">
+  <div class="arc garland"><i class="adot"></i><svg viewBox="0 0 1000 700" preserveAspectRatio="none"><path d="M-10 60 C 120 80, 150 380, 330 520 C 450 610, 550 610, 670 520 C 850 380, 880 80, 1010 60"/><path style="stroke-opacity:.2" d="M-10 105 C 110 115, 160 360, 340 490 C 450 565, 550 565, 660 490 C 840 360, 890 115, 1010 105"/><g transform="translate(87 142) rotate(-70)"><path d="M0 0C8 -11 22 -11 32 0C22 11 8 11 0 0z"/></g><g transform="translate(913 142) scale(-1 1) rotate(-70)"><path d="M0 0C8 -11 22 -11 32 0C22 11 8 11 0 0z"/></g><g transform="translate(170 303) rotate(-35)"><path d="M0 0C8 -11 22 -11 32 0C22 11 8 11 0 0z"/></g><g transform="translate(830 303) scale(-1 1) rotate(-35)"><path d="M0 0C8 -11 22 -11 32 0C22 11 8 11 0 0z"/></g><g transform="translate(258 448) rotate(-10)"><path d="M0 0C8 -11 22 -11 32 0C22 11 8 11 0 0z"/></g><g transform="translate(742 448) scale(-1 1) rotate(-10)"><path d="M0 0C8 -11 22 -11 32 0C22 11 8 11 0 0z"/></g><g class="bud"><circle cx="500" cy="586" r="3"/><path d="M500 560 L512 586 L500 612 L488 586 Z"/><path d="M455 586 H484 M516 586 H545"/></g></svg></div>
   <div class="eyebrow rv">We look forward to welcoming you</div>
   <h2 class="rv">Please <em class="gold">join us.</em></h2>
   <div class="tag rv">#AjfanWedsFathima</div>
