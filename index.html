@@ -433,7 +433,7 @@ addEventListener("scroll",function(){onScroll();moveDots()},{passive:true}); onS
 // ---- wedding nasheed ----
 // Option A: put your audio file next to index.html as "nasheed.mp3".
 // Option B: paste a YouTube video ID below to play it in the background (leave "" to use the file).
-var NASHEED_YOUTUBE = "";
+var NASHEED_YOUTUBE = "ivrumxRUz_Y";
 (function(){
   var btn=document.getElementById("music"), au=document.getElementById("nasheed"), started=false, userPaused=false, playing=false, yt=null, fade=null;
   function ui(on){playing=on;btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"Pause wedding nasheed":"Play wedding nasheed")}
@@ -454,7 +454,7 @@ var NASHEED_YOUTUBE = "";
   if(NASHEED_YOUTUBE){
     window.onYouTubeIframeAPIReady=function(){
       var d=document.createElement("div"); d.id="ytp"; d.style.cssText="position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none"; document.body.appendChild(d);
-      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1},events:{onReady:ready,onStateChange:function(e){if(e.data===0)yt.playVideo()}}});
+      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1},events:{onReady:ready,onError:function(){btn.hidden=true;ui(false)},onStateChange:function(e){if(e.data===0)yt.playVideo()}}});
     };
     var t=document.createElement("script"); t.src="https://www.youtube.com/iframe_api"; document.head.appendChild(t);
   } else {
