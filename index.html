@@ -267,6 +267,20 @@ footer a{color:var(--gold-light)}
   footer{padding-bottom:88px}
   .music{bottom:74px;left:14px}
 }
+
+/* ---- phone hero: fit date + location in the first screen ---- */
+@media(max-width:700px){
+  #invitation{padding-top:calc(84px + 2svh);padding-bottom:70px;justify-content:center}
+  #invitation .bless{margin-top:min(2.2rem,3svh)}
+  #invitation .request{font-size:min(1.35rem,3.4svh);margin-top:.4rem}
+  #invitation .hn{font-size:min(clamp(3.8rem,19vw,5.6rem),9.5svh);margin-top:min(1.6rem,2svh)}
+  #invitation>.div{margin:min(2rem,2.4svh) 0 min(1.2rem,1.6svh)}
+}
+@media(max-width:700px) and (max-height:760px){
+  #invitation .cue{display:none}
+  #invitation .bismillah{font-size:1.7rem;line-height:1.4}
+  #invitation .trans{font-size:1rem}
+}
 </style>
 </head>
 <body>
