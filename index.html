@@ -140,30 +140,19 @@ footer a{color:var(--gold-light)}
 .arc svg{width:100%;height:100%}
 .arc path{fill:none;stroke:var(--gold);stroke-opacity:.45;stroke-width:1}
 
-body.locked{overflow:hidden}
 /* ---- reference-style motion ---- */
-.curtain{position:fixed;inset:0;z-index:100;cursor:pointer}
-.curtain.open{pointer-events:none;animation:curtain-gone 0s 2.6s forwards}
+.curtain{position:fixed;inset:0;z-index:100;pointer-events:none;animation:curtain-gone 0s 3.2s forwards}
 @keyframes curtain-gone{to{visibility:hidden}}
 .curtain .panel{position:absolute;top:0;bottom:0;width:50.5%;
   background:linear-gradient(90deg,rgba(0,0,0,.4),transparent 16%,transparent 84%,rgba(0,0,0,.4)),repeating-linear-gradient(90deg,#4a1a2c 0 38px,#3a1522 38px 76px,#521f33 76px 110px);
   box-shadow:0 0 70px rgba(0,0,0,.65)}
-.curtain .panel.l{left:0;border-right:1px solid rgba(200,157,100,.55);}
-.curtain.open .panel.l{animation:open-l 1.9s .45s cubic-bezier(.77,0,.18,1) forwards}
-.curtain .panel.r{right:0;border-left:1px solid rgba(200,157,100,.55);}
-.curtain.open .panel.r{animation:open-r 1.9s .45s cubic-bezier(.77,0,.18,1) forwards}
+.curtain .panel.l{left:0;border-right:1px solid rgba(200,157,100,.55);animation:open-l 1.9s .8s cubic-bezier(.77,0,.18,1) forwards}
+.curtain .panel.r{right:0;border-left:1px solid rgba(200,157,100,.55);animation:open-r 1.9s .8s cubic-bezier(.77,0,.18,1) forwards}
 @keyframes open-l{to{transform:translateX(-102%)}}
 @keyframes open-r{to{transform:translateX(102%)}}
-.curtain .seam{position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(transparent,var(--gold),transparent);}
-.curtain.open .seam{animation:seam-fade .7s .3s forwards}
-.curtain .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--serif);font-style:italic;font-size:2.6rem;color:var(--gold-light);letter-spacing:-.04em;text-shadow:0 0 30px rgba(200,157,100,.6);}
-.curtain.open .mark,.curtain.open .tap{animation:seam-fade .6s forwards}
+.curtain .seam{position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(transparent,var(--gold),transparent);animation:seam-fade .7s .7s forwards}
+.curtain .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--serif);font-style:italic;font-size:2.6rem;color:var(--gold-light);letter-spacing:-.04em;text-shadow:0 0 30px rgba(200,157,100,.6);animation:seam-fade .7s .6s forwards}
 @keyframes seam-fade{to{opacity:0}}
-.curtain .tap{position:absolute;left:50%;top:calc(50% + 64px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.curtain .tap button{white-space:nowrap;padding:15px 30px;background:rgba(26,11,16,.55);border:1px solid var(--gold);color:var(--gold-light);font:500 .8rem var(--sans);letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:.35s;animation:taphint 2.4s ease-in-out infinite}
-.curtain .tap button:hover{background:var(--gold);color:#2a0f17;box-shadow:0 0 30px rgba(200,157,100,.45)}
-.curtain .tap small{font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-light);opacity:.75}
-@keyframes taphint{50%{box-shadow:0 0 28px rgba(200,157,100,.4)}}
 /* floating gold dust */
 .dust{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .dust i{position:absolute;border-radius:50%;background:var(--gold-light);box-shadow:0 0 8px var(--gold);opacity:0;animation:twinkle 5s ease-in-out infinite,drift 14s ease-in-out infinite alternate}
@@ -255,8 +244,8 @@ body.locked{overflow:hidden}
 @media(max-width:600px){.music{left:14px;bottom:14px;padding:9px 13px}}
 </style>
 </head>
-<body class="locked">
-<div class="curtain" id="curtain"><div class="panel l"></div><div class="panel r"></div><div class="seam"></div><div class="mark">A&amp;F</div><div class="tap"><button id="openBtn" type="button">Open invitation</button><small>♪ with wedding nasheed</small></div></div>
+<body>
+<div class="curtain" aria-hidden="true"><div class="panel l"></div><div class="panel r"></div><div class="seam"></div><div class="mark">A&amp;F</div></div>
 <div class="dust" id="dust" aria-hidden="true"></div>
 <button id="music" class="music" type="button" aria-label="Play wedding nasheed" aria-pressed="false" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="mlabel">Nasheed</span></button>
 <audio id="nasheed" src="nasheed.mp3" loop preload="metadata"></audio>
@@ -402,16 +391,8 @@ cb.addEventListener("click",function(){var o=cm.classList.toggle("open");cb.setA
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 var io = new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
 function startReveal(){document.querySelectorAll(".rv,.sep").forEach(function(el,i){var hero=el.closest("#invitation");el.style.transitionDelay=(hero?Math.min(i,12)*110:(i%5)*90)+"ms";io.observe(el)})}
-var curtainEl=document.getElementById("curtain"), opened=false;
-function openCurtain(){
-  if(opened) return; opened=true;
-  document.body.classList.remove("locked");
-  if(curtainEl) curtainEl.classList.add("open");
-  if(window.__startNasheed) window.__startNasheed();      // runs inside the tap, so the browser allows sound
-  setTimeout(startReveal,reduce?0:1300);
-  setTimeout(function(){if(curtainEl)curtainEl.remove();document.querySelectorAll(".adot").forEach(function(d){d.classList.add("on")})},reduce?0:3200);
-}
-if(curtainEl&&!reduce){curtainEl.addEventListener("click",openCurtain);document.getElementById("openBtn").addEventListener("click",openCurtain)} else {openCurtain()}
+setTimeout(startReveal,reduce?0:1500);
+setTimeout(function(){var c=document.querySelector(".curtain");if(c)c.remove();document.querySelectorAll(".adot").forEach(function(d){d.classList.add("on")})},3600);
 
 // gold dust
 (function(){
@@ -455,7 +436,7 @@ addEventListener("scroll",function(){onScroll();moveDots()},{passive:true}); onS
 var NASHEED_YOUTUBE = "ivrumxRUz_Y";
 (function(){
   var btn=document.getElementById("music"), lab=document.getElementById("mlabel"), au=document.getElementById("nasheed");
-  var yt=null, playing=false, userPaused=false, isReady=false, autoTried=false, silent=false, fade=null, VOL=70;
+  var yt=null, playing=false, userPaused=false, curtainDone=false, isReady=false, autoTried=false, silent=false, fade=null, VOL=70;
   function ui(on){playing=on;btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"Pause wedding nasheed":"Play wedding nasheed")}
   function label(t){lab.textContent=t}
   function show(){btn.hidden=false;requestAnimationFrame(function(){btn.classList.add("show")})}
@@ -474,16 +455,15 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
     if(yt){
       yt.unMute(); yt.setVolume(VOL); yt.playVideo();
       setTimeout(function(){
-        if(yt.getPlayerState&&yt.getPlayerState()!==1&&!userPaused){ yt.mute(); silent=true; label("Tap for sound"); yt.playVideo(); }
+        if(yt.getPlayerState&&yt.getPlayerState()!==1&&!userPaused){ yt.mute(); silent=true; yt.playVideo(); }
       },1500);
     } else {
       var pr=au.play();
-      if(pr&&pr.then){pr.then(function(){fadeIn();ui(true)}).catch(function(){ au.muted=true; silent=true; label("Tap for sound"); au.play().then(function(){ui(true)}).catch(function(){}) })}
+      if(pr&&pr.then){pr.then(function(){fadeIn();ui(true)}).catch(function(){ au.muted=true; silent=true; au.play().catch(function(){}) })}
     }
   }
-  var wanted=false;
-  function maybeAuto(){ if(wanted&&isReady&&!autoTried){autoTried=true;tryAuto()} }
-  window.__startNasheed=function(){wanted=true;maybeAuto()};   // called by the "Open invitation" tap
+  function maybeAuto(){ if(curtainDone&&isReady&&!autoTried){autoTried=true;tryAuto()} }
+  setTimeout(function(){curtainDone=true;maybeAuto()},2900);
 
   // first tap/key: turn the sound on (or start, if autoplay was blocked entirely)
   function first(e){
@@ -492,9 +472,10 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
       silent=false; label("Nasheed");
       if(yt){yt.unMute();yt.setVolume(VOL);yt.playVideo()} else {au.muted=false;fadeIn();au.play()}
     } else if(!playing&&!userPaused&&isReady){ play() }
-    removeEventListener("pointerdown",first); removeEventListener("keydown",first);
+    ["pointerdown","touchend","click","keydown"].forEach(function(t){removeEventListener(t,first)});
+    if(yt&&playing===false&&!userPaused) ui(true); else if(!yt&&!au.paused) ui(true);
   }
-  addEventListener("pointerdown",first,{passive:true}); addEventListener("keydown",first);
+  ["pointerdown","touchend","click","keydown"].forEach(function(t){addEventListener(t,first,{passive:true})});
 
   btn.addEventListener("click",function(e){
     e.stopPropagation();
@@ -508,7 +489,7 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
       yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1,rel:0,disablekb:1},events:{
         onReady:ready,
         onError:function(){btn.hidden=true;ui(false)},
-        onStateChange:function(e){ if(e.data===1)ui(true); else if(e.data===2)ui(false); else if(e.data===0)yt.playVideo() }
+        onStateChange:function(e){ if(e.data===1)ui(!silent); else if(e.data===2)ui(false); else if(e.data===0)yt.playVideo() }
       }});
     };
     var t=document.createElement("script"); t.src="https://www.youtube.com/iframe_api"; document.head.appendChild(t);
