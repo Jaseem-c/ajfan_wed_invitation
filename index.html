@@ -453,9 +453,11 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
   function tryAuto(){
     if(userPaused) return;
     if(yt){
-      yt.unMute(); yt.setVolume(VOL); yt.playVideo();
+      silent=false; yt.unMute(); yt.setVolume(VOL); yt.playVideo();
       setTimeout(function(){
-        if(yt.getPlayerState&&yt.getPlayerState()!==1&&!userPaused){ yt.mute(); silent=true; yt.playVideo(); }
+        if(userPaused) return;
+        var ok=yt.getPlayerState&&yt.getPlayerState()===1&&!(yt.isMuted&&yt.isMuted());
+        if(ok){ ui(true) } else { yt.mute(); silent=true; yt.playVideo(); }   // browser refused sound: keep playing silently until first touch
       },1500);
     } else {
       var pr=au.play();
@@ -484,9 +486,10 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
   });
 
   if(NASHEED_YOUTUBE){
+    silent=true;   // YouTube starts muted at load (always allowed); sound is switched on at the curtain / first touch
     window.onYouTubeIframeAPIReady=function(){
       var d=document.createElement("div"); d.id="ytp"; d.style.cssText="position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none"; document.body.appendChild(d);
-      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1,rel:0,disablekb:1},events:{
+      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1,rel:0,disablekb:1,autoplay:1,mute:1},events:{
         onReady:ready,
         onError:function(){btn.hidden=true;ui(false)},
         onStateChange:function(e){ if(e.data===1)ui(!silent); else if(e.data===2)ui(false); else if(e.data===0)yt.playVideo() }
