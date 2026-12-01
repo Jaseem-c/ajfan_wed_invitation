@@ -229,11 +229,26 @@ footer a{color:var(--gold-light)}
   .btn,.ghost{padding:15px 24px}
 }
 @media(max-width:380px){.hn{font-size:3.1rem}.request{font-size:1.25rem}}
+
+/* ---- wedding nasheed player ---- */
+.music{position:fixed;left:20px;bottom:20px;z-index:55;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 14px;border:1px solid var(--gold);border-radius:40px;background:rgba(26,11,16,.82);backdrop-filter:blur(10px);color:var(--gold-light);font:500 .68rem var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:.3s;opacity:0;transform:translateY(12px)}
+.music.show{opacity:1;transform:none}
+.music:hover{background:rgba(200,157,100,.16)}
+.music[hidden]{display:none}
+.music .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.music .eq i{display:block;width:2px;height:4px;background:var(--gold-light);border-radius:1px}
+.music.on .eq i{animation:eq 1s ease-in-out infinite}
+.music.on .eq i:nth-child(2){animation-delay:-.3s}.music.on .eq i:nth-child(3){animation-delay:-.6s}.music.on .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+@media(prefers-reduced-motion:reduce){.music.on .eq i{animation:none;height:10px}}
+@media(max-width:600px){.music{left:14px;bottom:14px;padding:9px 13px}}
 </style>
 </head>
 <body>
 <div class="curtain" aria-hidden="true"><div class="panel l"></div><div class="panel r"></div><div class="seam"></div><div class="mark">A&amp;F</div></div>
 <div class="dust" id="dust" aria-hidden="true"></div>
+<button id="music" class="music" type="button" aria-label="Play wedding nasheed" aria-pressed="false" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="mlabel">Nasheed</span></button>
+<audio id="nasheed" src="nasheed.mp3" loop preload="metadata"></audio>
 <div id="progress"></div>
 <header>
   <a href="#invitation" class="mono" aria-label="Ajfan and Fathima, back to top">A&amp;F</a>
@@ -414,6 +429,40 @@ function onScroll(){
   dots.forEach(function(d,i){d.classList.toggle("on",i===cur)});
 }
 addEventListener("scroll",function(){onScroll();moveDots()},{passive:true}); onScroll(); moveDots();
+
+// ---- wedding nasheed ----
+// Option A: put your audio file next to index.html as "nasheed.mp3".
+// Option B: paste a YouTube video ID below to play it in the background (leave "" to use the file).
+var NASHEED_YOUTUBE = "";
+(function(){
+  var btn=document.getElementById("music"), au=document.getElementById("nasheed"), started=false, userPaused=false, playing=false, yt=null, fade=null;
+  function ui(on){playing=on;btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"Pause wedding nasheed":"Play wedding nasheed")}
+  function ready(){btn.hidden=false;requestAnimationFrame(function(){btn.classList.add("show")})}
+  function fadeIn(){
+    clearInterval(fade); var v=0; au.volume=0;
+    fade=setInterval(function(){v=Math.min(.7,v+.05);au.volume=v;if(v>=.7)clearInterval(fade)},150);
+  }
+  function play(){
+    if(yt){yt.playVideo();ui(true);return}
+    var pr=au.play(); if(pr&&pr.then){pr.then(function(){fadeIn();ui(true)}).catch(function(){ui(false)})}
+  }
+  function pause(){ if(yt){yt.pauseVideo()}else{au.pause()} ui(false) }
+  btn.addEventListener("click",function(e){e.stopPropagation(); started=true; if(playing){userPaused=true;pause()}else{userPaused=false;play()}});
+  // browsers only allow sound after a tap, so start on the first one
+  function first(e){ if(started||userPaused||btn.hidden||(e.target.closest&&e.target.closest("#music")))return; started=true; play(); }
+  addEventListener("pointerdown",first,{passive:true}); addEventListener("keydown",first);
+  if(NASHEED_YOUTUBE){
+    window.onYouTubeIframeAPIReady=function(){
+      var d=document.createElement("div"); d.id="ytp"; d.style.cssText="position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none"; document.body.appendChild(d);
+      yt=new YT.Player("ytp",{videoId:NASHEED_YOUTUBE,playerVars:{loop:1,playlist:NASHEED_YOUTUBE,controls:0,playsinline:1},events:{onReady:ready,onStateChange:function(e){if(e.data===0)yt.playVideo()}}});
+    };
+    var t=document.createElement("script"); t.src="https://www.youtube.com/iframe_api"; document.head.appendChild(t);
+  } else {
+    au.addEventListener("loadedmetadata",ready);   // button only appears when the audio file exists
+    if(au.readyState>=1) ready();                  // already loaded before this script ran
+    au.addEventListener("error",function(){btn.hidden=true});
+  }
+})();
 </script>
 </body>
 </html>
