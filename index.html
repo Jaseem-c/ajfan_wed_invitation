@@ -111,7 +111,7 @@ section{overflow-x:clip;position:relative;min-height:100vh;display:flex;flex-dir
 .ghost:hover{background:rgba(200,157,100,.14)}
 .mapcard{margin-top:2.6rem;width:min(760px,100%);padding:8px;border:1px solid var(--line);outline:1px solid rgba(200,157,100,.12);outline-offset:6px}
 .map{position:relative;height:300px;overflow:hidden;background:linear-gradient(135deg,#3a1622,#2a111a)}
-.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.35) sepia(.25) contrast(.95) brightness(.92)}
+.map svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
 .pin svg{width:44px;height:56px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
@@ -382,7 +382,18 @@ html.lock,html.lock body{overflow:hidden}
   <div class="dt rv"><span>10 January 2027</span><span>Nikah 10 AM</span></div>
   <a class="ghost rv" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ambience+Event+Destination+Feroke+Kadalundi+Road+Kashayappadi">Open in Maps ↗</a>
   <div class="mapcard rv">
-    <div class="map"><iframe title="Map: Ambience Event Destination, Feroke" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=Ambience+Event+Destination+Feroke+Kadalundi+Road+Kashayappadi&z=15&output=embed"></iframe></div>
+    <div class="map">
+      <svg class="bg" viewBox="0 0 740 300" preserveAspectRatio="xMidYMid slice" fill="none">
+        <g stroke="rgba(200,157,100,.1)"><path d="M85 0V300M190 0V300M285 0V300M370 0V300M455 0V300M550 0V300M655 0V300M0 60H740M0 120H740M0 180H740M0 240H740"/></g>
+        <g stroke="rgba(200,157,100,.4)" stroke-width="1.2"><path d="M0 95C120 75 200 30 250 30"/><path d="M0 215C120 190 250 120 380 140C480 160 560 215 740 195"/><path d="M190 0C210 80 330 160 520 300"/><path d="M610 0C600 70 650 120 740 130"/></g>
+        <path d="M0 168C150 172 260 170 400 165C520 140 640 110 740 90" stroke="rgba(200,157,100,.75)" stroke-width="2.4"/>
+        <circle cx="370" cy="130" r="36" stroke="rgba(200,157,100,.45)"/>
+      </svg>
+      <div class="pin">
+        <svg viewBox="0 0 44 56"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd0a2"/><stop offset="1" stop-color="#b98a55"/></linearGradient></defs><path d="M22 0C10 0 1 9 1 21c0 15 21 35 21 35s21-20 21-35C43 9 34 0 22 0z" fill="url(#pg)"/><circle cx="22" cy="21" r="7" fill="#32141d"/></svg>
+        <b style="font-size:1.35rem;text-align:center">Ambience Event Destination</b><small>FEROKE · KASHAYAPPADI</small>
+      </div>
+    </div>
     <div class="mapfoot"><span>Feroke, Kadalundi Road, Kashayappadi</span><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Ambience+Event+Destination+Feroke+Kadalundi+Road+Kashayappadi">Get directions ↗</a></div>
   </div>
 </section>
