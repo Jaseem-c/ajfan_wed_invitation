@@ -501,7 +501,7 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
   function ui(on){playing=on;btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"Pause wedding nasheed":"Play wedding nasheed")}
   function label(t){lab.textContent=t}
   function show(){btn.hidden=false;requestAnimationFrame(function(){btn.classList.add("show")})}
-  function ready(){isReady=true;show();if(gestured&&yt){silent=false;yt.unMute();yt.setVolume(VOL);yt.playVideo()}}
+  function ready(){isReady=true;show();if(gestured&&yt){first({target:document.body})}}
   function fadeIn(){clearInterval(fade);var v=0;au.volume=0;fade=setInterval(function(){v=Math.min(.7,v+.05);au.volume=v;if(v>=.7)clearInterval(fade)},150)}
 
   function play(){
@@ -528,18 +528,36 @@ var NASHEED_YOUTUBE = "ivrumxRUz_Y";
   function maybeAuto(){ if(curtainDone&&isReady&&!autoTried){autoTried=true;tryAuto()} }
 
   // first tap/key: turn the sound on (or start, if autoplay was blocked entirely)
-  var gestured=false;
+  var gestured=false, locked=false, GEV=["pointerdown","touchstart","touchend","click","keydown"];
+  function stopGestures(){GEV.forEach(function(t){removeEventListener(t,first)})}
+  // every tap/key retries until sound is really playing (iOS only counts some events as a valid gesture)
   function first(e){
-    if(e.target.closest&&e.target.closest("#music")) return;
-    if(NASHEED_YOUTUBE&&!yt){gestured=true;["pointerdown","touchend","click","keydown"].forEach(function(t){removeEventListener(t,first)});return}
-    if(silent){
+    if(e.target&&e.target.closest&&e.target.closest("#music")) return;
+    if(userPaused) return;
+    gestured=true;
+    if(NASHEED_YOUTUBE){
+      if(!yt||!isReady) return;                       // player not loaded yet: ready() will start it, and the next tap retries
       silent=false; label("Nasheed");
-      if(yt){yt.unMute();yt.setVolume(VOL);yt.playVideo()} else {au.muted=false;fadeIn();au.play()}
-    } else if(!playing&&!userPaused&&isReady){ play() }
-    ["pointerdown","touchend","click","keydown"].forEach(function(t){removeEventListener(t,first)});
-    if(yt&&playing===false&&!userPaused) ui(true); else if(!yt&&!au.paused) ui(true);
+      try{yt.unMute();yt.setVolume(VOL);yt.playVideo()}catch(x){return}
+      clearTimeout(locked);
+      locked=setTimeout(function(){
+        try{ if(yt.getPlayerState()===1&&!yt.isMuted()){ ui(true); stopGestures() } }catch(x){}
+      },800);
+    } else {
+      silent=false; au.muted=false; fadeIn();
+      var pr=au.play(); if(pr&&pr.then) pr.then(function(){ui(true);stopGestures()}).catch(function(){});
+    }
   }
-  ["pointerdown","touchend","click","keydown"].forEach(function(t){addEventListener(t,first,{passive:true})});
+  // resume after the phone was locked / tab switched, or if YouTube stalls
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden||userPaused||!gestured||!yt||!isReady) return;
+    try{ if(yt.getPlayerState()!==1) yt.playVideo() }catch(x){}
+  });
+  setInterval(function(){
+    if(userPaused||!gestured||!yt||!isReady||document.hidden) return;
+    try{ var st=yt.getPlayerState(); if(st===-1||st===2||st===5) yt.playVideo(); else if(st===1&&yt.isMuted()&&!silent){yt.unMute()} }catch(x){}
+  },4000);
+  GEV.forEach(function(t){addEventListener(t,first,{passive:true})});
 
   btn.addEventListener("click",function(e){
     e.stopPropagation();
